@@ -17,12 +17,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday tool for a night out: tactile, quiet until touched
-   IDEA a two-deck club mixer where the platters become scrolling waveforms against a centre needle
+   IDEA a four-deck club mixer (two layers: A/C left, B/D right) where the platters become scrolling waveforms against a centre needle
    PICTURE the two stacked live waveforms, beat ticks lining up when the decks are in sync
    COLOUR aubergine-black ground, warm ink, coral for deck A, sky for deck B
    TYPE Barlow Condensed for readouts and labels + Barlow for text
    LAYOUT laptop: waves on top, deck A | mixer | deck B; phone: waves, decks side by side, mixer below */
-:root{color-scheme:dark;--bg:#141117;--pn:#1d1822;--pn2:#2a2230;--ln:#3b3243;--ink:#f4efe9;--mu:#a89eb0;--a:#ff7052;--b:#4fc1e9;--dk:#17110f}
+:root{color-scheme:dark;--bg:#141117;--pn:#1d1822;--pn2:#2a2230;--ln:#3b3243;--ink:#f4efe9;--mu:#a89eb0;--a:#ff7052;--b:#4fc1e9;--cc:#f2c14e;--cd:#b49bff;--dk:#17110f}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -32,6 +32,8 @@ button:disabled{opacity:.38;cursor:default}
 button:focus-visible,.fd:focus-visible,.pick:focus-within,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 [data-d="0"]{--c:var(--a)}
 [data-d="1"]{--c:var(--b)}
+[data-d="2"]{--c:var(--cc)}
+[data-d="3"]{--c:var(--cd)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px 6px}
 .logo{margin:0;display:flex;align-items:center;gap:10px;font:700 32px/1.05 'Barlow Condensed',sans-serif;letter-spacing:-.02em}
 .logo svg{width:30px;height:30px;flex:none}
@@ -42,8 +44,8 @@ button:focus-visible,.fd:focus-visible,.pick:focus-within,input:focus-visible{ou
 .autob.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .libb span{background:var(--ink);color:var(--bg);border-radius:10px;padding:0 7px;font-size:13px;line-height:20px}
 .libb span:empty{display:none}
-.waves{flex:1 1 0;min-height:120px;max-height:480px;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:4px;padding:4px 16px}
-.wv{position:relative;min-height:56px;background:var(--pn);border-radius:10px;overflow:hidden;touch-action:none;cursor:grab}
+.waves{flex:1 1 0;min-height:calc(var(--n,2)*56px + 4px);max-height:540px;display:grid;grid-auto-rows:minmax(0,1fr);gap:4px;padding:4px 16px}
+.wv{position:relative;min-height:40px;background:var(--pn);border-radius:10px;overflow:hidden;touch-action:none;cursor:grab}
 .wv canvas{position:absolute;inset:0;width:100%;height:100%}
 .wl{position:absolute;z-index:1;left:6px;top:4px;padding:0 6px;border-radius:5px;background:var(--pn);font:700 15px/22px 'Barlow Condensed',sans-serif;color:var(--c)}
 .wm{position:absolute;inset:0;display:grid;place-items:center;color:var(--mu);font-size:14px;pointer-events:none}
@@ -51,9 +53,16 @@ button:focus-visible,.fd:focus-visible,.pick:focus-within,input:focus-visible{ou
 .deck,.mixer{background:var(--pn);border-radius:14px;padding:12px}
 .deck[data-d="0"]{grid-area:a}
 .deck[data-d="1"]{grid-area:b}
+.deck[data-d="2"]{grid-area:a}
+.deck[data-d="3"]{grid-area:b}
 .mixer{grid-area:m}
 .dh{display:flex;gap:10px;align-items:center}
 .bd{flex:none;width:30px;height:30px;border-radius:8px;background:var(--c);color:var(--dk);font:700 19px/30px 'Barlow Condensed',sans-serif;text-align:center}
+.lay{flex:none;display:flex;gap:4px}
+.lay .bd{position:relative;width:34px;height:34px;line-height:34px;border:0;padding:0;border-radius:9px}
+.lay .bd[aria-pressed="false"]{background:transparent;color:var(--c);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 60%,transparent)}
+.lay .bd.live::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:var(--c);border:2px solid var(--pn);animation:lv .9s ease-in-out infinite alternate}
+@keyframes lv{to{opacity:.3}}
 .tt{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ts{font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ov{position:relative;height:34px;margin:10px 0 8px;background:var(--pn2);border-radius:6px;overflow:hidden;touch-action:none;cursor:pointer}
@@ -132,7 +141,7 @@ body.proj .vx{display:block}
 .vhelp summary{min-height:26px;display:flex;align-items:center;cursor:pointer;color:var(--ink);font-weight:500}
 .vhelp p{margin:4px 0 6px}
 .vhelp[open]{margin-bottom:4px}
-.vc{display:none;position:absolute;z-index:2;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));grid-template-columns:72px minmax(0,1fr) 72px;gap:12px;align-items:center;padding:6px;border-radius:16px;background:#000b;transition:opacity .3s}
+.vc{display:none;position:absolute;z-index:2;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px;border-radius:16px;background:#000b;transition:opacity .3s}
 .vm:fullscreen .vc{display:grid}
 .vm:-webkit-full-screen .vc{display:grid}
 body.proj .vc{display:grid}
@@ -140,15 +149,21 @@ body.proj .vc{display:grid}
 .vm.idle{cursor:none}
 .vp{height:48px;border-radius:12px;border:0;background:var(--c);color:var(--dk);display:flex;align-items:center;justify-content:center;gap:4px;font:700 19px 'Barlow Condensed',sans-serif}
 .vp svg{width:20px;height:20px;fill:currentColor}
+.vg{display:flex;gap:8px}
+.vp{min-width:64px;padding:0 10px}
 .vp.on .ip,.vp:not(.on) .ia{display:none}
 #xf2 .th::after{background:var(--ink)}
 .ch{display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:auto 1fr;gap:4px 6px}
 .chh{grid-column:1/-1;display:flex;align-items:center;gap:8px;font:600 15px 'Barlow Condensed',sans-serif;color:var(--mu)}
 .chh .bd{width:24px;height:24px;font-size:16px;line-height:24px;border-radius:6px}
+.ch[data-d="0"],.ch[data-d="2"],.fxu[data-d="0"],.fxu[data-d="2"]{grid-column:1;grid-row:1}
+.ch[data-d="1"],.ch[data-d="3"],.fxu[data-d="1"],.fxu[data-d="3"]{grid-column:2;grid-row:1}
 .eq{display:grid;gap:0}
 .eqr{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;font-size:13px;color:var(--mu)}
 .xf{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;border-top:1px solid var(--ln);padding-top:6px}
-.xf b{font:700 17px 'Barlow Condensed',sans-serif;color:var(--c)}
+.xf b{display:flex;gap:5px;font:700 17px 'Barlow Condensed',sans-serif}
+.xf b span{color:var(--c)}
+.xf b span.off{opacity:.3}
 .xf .th::after{background:var(--ink)}
 .scrim{position:fixed;inset:0;background:#000a;opacity:0;pointer-events:none;transition:opacity .2s;z-index:4}
 .sheet{position:fixed;top:0;right:0;bottom:0;z-index:5;width:min(420px,100%);background:var(--pn);border-left:1px solid var(--ln);display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) 16px;transform:translateX(100%);visibility:hidden;transition:transform .25s,visibility 0s .25s;-webkit-user-select:text;user-select:text}
@@ -162,7 +177,7 @@ body.lib .scrim{opacity:1;pointer-events:auto}
 .pick svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 #q{width:100%;margin-top:10px;height:44px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:16px Barlow,sans-serif;padding:0 12px}
 #list{list-style:none;margin:10px 0 0;padding:0;overflow-y:auto;flex:1 1 auto}
-#list li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}
+#list li{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,40px);gap:5px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}
 .tn b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tn small{display:block;color:var(--mu);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tn small.bad{color:#ff9d8a}
@@ -174,29 +189,40 @@ body.lib .scrim{opacity:1;pointer-events:auto}
 .priv{margin:12px 0 0;font-size:13px;color:var(--mu)}
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:500;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-@media (prefers-reduced-motion:reduce){.sheet,.scrim,.toast,.vc{transition:none}}
+@media (prefers-reduced-motion:reduce){.sheet,.scrim,.toast,.vc{transition:none}.lay .bd.live::after{animation:none}}
+@media (max-width:520px){.vp{min-width:48px;padding:0 6px;gap:2px}.vp svg{width:16px;height:16px}.vg{gap:6px}}
 @media (max-width:860px){.desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a b" "m m"}}
-@media (max-width:440px){.tr{gap:6px}.autob{padding:0 10px 0 7px}.libb{padding:0 12px}.vm{max-height:172px}.top{padding:8px 12px 4px}.logo{font-size:28px}.waves,.desk{padding-left:12px;padding-right:12px}.desk{gap:8px}.deck,.mixer{padding:10px}.tempo{grid-template-columns:38px minmax(0,1fr) 38px;gap:4px}.bend{height:42px}.bt{gap:5px}.bt button{font-size:16px}.eqr{grid-template-columns:34px minmax(0,1fr)}.tm{font-size:16px}}
-@media (min-width:700px) and (max-height:520px){.desk{grid-template-columns:minmax(0,1fr) minmax(260px,300px) minmax(0,1fr);grid-template-areas:"a m b";padding-top:4px;padding-bottom:8px}.waves{min-height:84px}.wv{min-height:40px}.dh .bd{width:26px;height:26px;line-height:26px;font-size:17px}.bpm{font-size:28px}.ro{gap:4px}.tm{font-size:16px;line-height:1.1}.ch{gap:2px 6px}.xf{padding-top:2px}.top{padding:4px 16px 2px}.logo{font-size:24px}.logo svg{width:24px;height:24px}.libb,.autob{min-height:38px}.wv{height:46px}.ov{height:24px;margin:6px 0}.tempo{margin:6px 0}.bend{height:38px}.bt button{height:42px}.fd.h{height:36px}.fd.h .th{top:4px}.fd.c::before{top:5px;bottom:5px}.fd.v{min-height:96px}.deck,.mixer{padding:8px 10px}.mixer{gap:5px}.tabs button{height:32px}.chip{height:32px}.pad{height:104px}.lock{height:30px}.vbar{margin-top:5px}.proj{min-height:38px}}
+@media (max-width:440px){.waves{min-height:calc(var(--n,2)*44px + 4px)}.tr{gap:6px}.autob{padding:0 10px 0 7px}.libb{padding:0 12px}.vm{max-height:172px}.top{padding:8px 12px 4px}.logo{font-size:28px}.waves,.desk{padding-left:12px;padding-right:12px}.desk{gap:8px}.deck,.mixer{padding:10px}.tempo{grid-template-columns:38px minmax(0,1fr) 38px;gap:4px}.bend{height:42px}.bt{gap:5px}.bt button{font-size:16px}.eqr{grid-template-columns:34px minmax(0,1fr)}.tm{font-size:16px}}
+@media (min-width:700px) and (max-height:520px){.desk{grid-template-columns:minmax(0,1fr) minmax(260px,300px) minmax(0,1fr);grid-template-areas:"a m b";padding-top:4px;padding-bottom:8px}.waves{min-height:84px}.wv{min-height:40px}.dh .bd{width:26px;height:26px;line-height:26px;font-size:17px}.bpm{font-size:28px}.ro{gap:4px}.tm{font-size:16px;line-height:1.1}.ch{gap:2px 6px}.xf{padding-top:2px}.top{padding:4px 16px 2px}.logo{font-size:24px}.logo svg{width:24px;height:24px}.libb,.autob{min-height:38px}.wv{height:46px}.waves.many{min-height:0}.waves.many .wv{height:30px;min-height:26px}.ov{height:24px;margin:6px 0}.tempo{margin:6px 0}.bend{height:38px}.bt button{height:42px}.fd.h{height:36px}.fd.h .th{top:4px}.fd.c::before{top:5px;bottom:5px}.fd.v{min-height:96px}.deck,.mixer{padding:8px 10px}.mixer{gap:5px}.tabs button{height:32px}.chip{height:32px}.pad{height:104px}.lock{height:30px}.vbar{margin-top:5px}.proj{min-height:38px}}
 </style>
 </head>
 <body class="lib">
 <header class="top">
   <h1 class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#2a2230"/><path d="M16 3a13 13 0 0 1 0 26" fill="none" stroke="#4fc1e9" stroke-width="3"/><path d="M16 29A13 13 0 0 1 16 3" fill="none" stroke="#ff7052" stroke-width="3"/><circle cx="16" cy="16" r="4" fill="#f4efe9"/></svg>Mixa</h1>
-  <div class="tr"><button class="autob" id="auto" aria-pressed="false" title="Tiene le due tracce allo stesso tempo e a battuta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5.5" stroke="#ff7052"/><circle cx="15" cy="12" r="5.5" stroke="#4fc1e9"/></svg>Sync auto</button><button class="libb" id="libBtn" aria-controls="lib">Brani <span id="libCount"></span></button></div>
+  <div class="tr"><button class="autob" id="auto" aria-pressed="false" title="Tiene tutte le tracce allo stesso tempo e a battuta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5.5" stroke="#ff7052"/><circle cx="15" cy="12" r="5.5" stroke="#4fc1e9"/></svg>Sync auto</button><button class="libb" id="libBtn" aria-controls="lib">Brani <span id="libCount"></span></button></div>
 </header>
 
 <section class="waves" aria-label="Forme d'onda">
   <div class="wv" data-d="0"><canvas></canvas><span class="wl">A</span><span class="wm">Nessun brano</span></div>
   <div class="wv" data-d="1"><canvas></canvas><span class="wl">B</span><span class="wm">Nessun brano</span></div>
+  <div class="wv" data-d="2" hidden><canvas></canvas><span class="wl">C</span><span class="wm">Nessun brano</span></div>
+  <div class="wv" data-d="3" hidden><canvas></canvas><span class="wl">D</span><span class="wm">Nessun brano</span></div>
 </section>
 
 <main class="desk">
   <section class="deck" data-d="0" aria-label="Deck A">
-    <div class="dh"><span class="bd">A</span><div><div class="tt">Deck A vuoto</div><div class="ts">Carica un brano da «Brani»</div></div></div>
+    <div class="dh"><div class="lay" role="group" aria-label="Deck a sinistra"><button class="bd" data-d="0" data-go="0" aria-pressed="true" aria-label="Mostra il deck A">A</button><button class="bd" data-d="2" data-go="2" aria-pressed="false" aria-label="Mostra il deck C">C</button></div><div><div class="tt">Deck A vuoto</div><div class="ts">Carica un brano da «Brani»</div></div></div>
     <div class="ov"><canvas></canvas><i class="dn"></i><i class="cm"></i><i class="ph"></i></div>
     <div class="ro"><div><span class="bpm">—</span><small class="tp">+0.0%</small></div><div class="tm"><span class="el">0:00</span><span class="rm">-0:00</span></div></div>
     <div class="tempo"><button class="bend" data-b="-1" aria-label="Rallenta un attimo">−</button><div class="fd h c" data-k="tempo" data-min="-16" data-max="16" data-def="0" data-l="Tempo deck A"></div><button class="bend" data-b="1" aria-label="Accelera un attimo">+</button></div>
+    <div class="bt"><button class="cue" disabled>Cue</button><button class="play" disabled aria-label="Play"><svg viewBox="0 0 24 24"><path class="ip" d="M7 4.5v15l13-7.5z"/><g class="ia"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></g></svg></button><button class="sync" disabled aria-pressed="false">Sync</button></div>
+  </section>
+
+  <section hidden class="deck" data-d="2" aria-label="Deck C">
+    <div class="dh"><div class="lay" role="group" aria-label="Deck a sinistra"><button class="bd" data-d="0" data-go="0" aria-pressed="false" aria-label="Mostra il deck A">A</button><button class="bd" data-d="2" data-go="2" aria-pressed="true" aria-label="Mostra il deck C">C</button></div><div><div class="tt">Deck C vuoto</div><div class="ts">Carica un brano da «Brani»</div></div></div>
+    <div class="ov"><canvas></canvas><i class="dn"></i><i class="cm"></i><i class="ph"></i></div>
+    <div class="ro"><div><span class="bpm">—</span><small class="tp">+0.0%</small></div><div class="tm"><span class="el">0:00</span><span class="rm">-0:00</span></div></div>
+    <div class="tempo"><button class="bend" data-b="-1" aria-label="Rallenta un attimo">−</button><div class="fd h c" data-k="tempo" data-min="-16" data-max="16" data-def="0" data-l="Tempo deck C"></div><button class="bend" data-b="1" aria-label="Accelera un attimo">+</button></div>
     <div class="bt"><button class="cue" disabled>Cue</button><button class="play" disabled aria-label="Play"><svg viewBox="0 0 24 24"><path class="ip" d="M7 4.5v15l13-7.5z"/><g class="ia"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></g></svg></button><button class="sync" disabled aria-pressed="false">Sync</button></div>
   </section>
 
@@ -216,6 +242,15 @@ body.lib .scrim{opacity:1;pointer-events:auto}
       </div>
       <div class="fd v" data-k="vol" data-min="0" data-max="1" data-def="0.85" data-l="Volume A"></div>
     </div>
+    <div hidden class="ch" data-d="2">
+      <div class="chh"><span class="bd">C</span>Canale</div>
+      <div class="eq">
+        <div class="eqr">Alti<div class="fd h c" data-k="hi" data-min="-26" data-max="6" data-def="0" data-l="Alti C"></div></div>
+        <div class="eqr">Medi<div class="fd h c" data-k="mid" data-min="-26" data-max="6" data-def="0" data-l="Medi C"></div></div>
+        <div class="eqr">Bassi<div class="fd h c" data-k="lo" data-min="-26" data-max="6" data-def="0" data-l="Bassi C"></div></div>
+      </div>
+      <div class="fd v" data-k="vol" data-min="0" data-max="1" data-def="0.85" data-l="Volume C"></div>
+    </div>
     <div class="ch" data-d="1">
       <div class="chh"><span class="bd">B</span>Canale</div>
       <div class="eq">
@@ -225,24 +260,43 @@ body.lib .scrim{opacity:1;pointer-events:auto}
       </div>
       <div class="fd v" data-k="vol" data-min="0" data-max="1" data-def="0.85" data-l="Volume B"></div>
     </div>
+    <div hidden class="ch" data-d="3">
+      <div class="chh"><span class="bd">D</span>Canale</div>
+      <div class="eq">
+        <div class="eqr">Alti<div class="fd h c" data-k="hi" data-min="-26" data-max="6" data-def="0" data-l="Alti D"></div></div>
+        <div class="eqr">Medi<div class="fd h c" data-k="mid" data-min="-26" data-max="6" data-def="0" data-l="Medi D"></div></div>
+        <div class="eqr">Bassi<div class="fd h c" data-k="lo" data-min="-26" data-max="6" data-def="0" data-l="Bassi D"></div></div>
+      </div>
+      <div class="fd v" data-k="vol" data-min="0" data-max="1" data-def="0.85" data-l="Volume D"></div>
+    </div>
   </div>
   <div class="pane" id="p-fx" data-p="fx" role="tabpanel" hidden>
     <div class="fxu" data-d="0"><div class="chips" role="radiogroup" aria-label="Effetto deck A"></div><div class="pad" tabindex="0" role="application" aria-label="Pad effetti deck A: tieni premuto per applicare, frecce per muovere, Invio per bloccare"><span class="hint">Tieni premuto<span class="ax"></span></span><button class="lock" aria-pressed="false">Blocca</button><i class="dot"></i><span class="pl"></span></div></div>
+    <div hidden class="fxu" data-d="2"><div class="chips" role="radiogroup" aria-label="Effetto deck C"></div><div class="pad" tabindex="0" role="application" aria-label="Pad effetti deck C: tieni premuto per applicare, frecce per muovere, Invio per bloccare"><span class="hint">Tieni premuto<span class="ax"></span></span><button class="lock" aria-pressed="false">Blocca</button><i class="dot"></i><span class="pl"></span></div></div>
     <div class="fxu" data-d="1"><div class="chips" role="radiogroup" aria-label="Effetto deck B"></div><div class="pad" tabindex="0" role="application" aria-label="Pad effetti deck B: tieni premuto per applicare, frecce per muovere, Invio per bloccare"><span class="hint">Tieni premuto<span class="ax"></span></span><button class="lock" aria-pressed="false">Blocca</button><i class="dot"></i><span class="pl"></span></div></div>
+    <div hidden class="fxu" data-d="3"><div class="chips" role="radiogroup" aria-label="Effetto deck D"></div><div class="pad" tabindex="0" role="application" aria-label="Pad effetti deck D: tieni premuto per applicare, frecce per muovere, Invio per bloccare"><span class="hint">Tieni premuto<span class="ax"></span></span><button class="lock" aria-pressed="false">Blocca</button><i class="dot"></i><span class="pl"></span></div></div>
   </div>
   <div class="pane vid" id="p-vid" data-p="vid" role="tabpanel" hidden>
-    <div class="vm" id="vm"><video data-d="0" muted playsinline preload="auto" disablepictureinpicture></video><video data-d="1" muted playsinline preload="auto" disablepictureinpicture></video><div class="vmsg" id="vmsg">Carica un video su un deck da «Brani»: l'audio si mixa come un brano, l'immagine appare qui.</div><div class="vc" id="vc"><button class="vp" data-d="0" disabled aria-label="Play deck A"><b>A</b><svg viewBox="0 0 24 24"><path class="ip" d="M7 4.5v15l13-7.5z"/><g class="ia"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></g></svg></button><div class="fd h c" id="xf2" data-min="0" data-max="1" data-def="0.5" data-l="Crossfader"></div><button class="vp" data-d="1" disabled aria-label="Play deck B"><b>B</b><svg viewBox="0 0 24 24"><path class="ip" d="M7 4.5v15l13-7.5z"/><g class="ia"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></g></svg></button></div><button class="vx" id="vx" aria-label="Chiudi la proiezione">×</button></div>
+    <div class="vm" id="vm"><video data-d="0" muted playsinline preload="auto" disablepictureinpicture></video><video data-d="1" muted playsinline preload="auto" disablepictureinpicture></video><video data-d="2" muted playsinline preload="auto" disablepictureinpicture></video><video data-d="3" muted playsinline preload="auto" disablepictureinpicture></video><div class="vmsg" id="vmsg">Carica un video su un deck da «Brani»: l'audio si mixa come un brano, l'immagine appare qui.</div><div class="vc" id="vc"><div class="vg"><button class="vp" data-d="0" disabled aria-label="Play deck A"><b>A</b><svg viewBox="0 0 24 24"><path class="ip" d="M7 4.5v15l13-7.5z"/><g class="ia"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></g></svg></button><button class="vp" data-d="2" disabled hidden aria-label="Play deck C"><b>C</b><svg viewBox="0 0 24 24"><path class="ip" d="M7 4.5v15l13-7.5z"/><g class="ia"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></g></svg></button></div><div class="fd h c" id="xf2" data-min="0" data-max="1" data-def="0.5" data-l="Crossfader"></div><div class="vg"><button class="vp" data-d="1" disabled aria-label="Play deck B"><b>B</b><svg viewBox="0 0 24 24"><path class="ip" d="M7 4.5v15l13-7.5z"/><g class="ia"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></g></svg></button><button class="vp" data-d="3" disabled hidden aria-label="Play deck D"><b>D</b><svg viewBox="0 0 24 24"><path class="ip" d="M7 4.5v15l13-7.5z"/><g class="ia"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></g></svg></button></div></div><button class="vx" id="vx" aria-label="Chiudi la proiezione">×</button></div>
     <div class="vbar"><button class="proj" id="proj" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Proietta</button><div class="vside"><div class="vinfo" id="vinfo">L'immagine segue il crossfader.</div>
-    <details class="vhelp"><summary>Come collegare il proiettore</summary><p>Collega il telefono via cavo con un adattatore USB-C o Lightning → HDMI, oppure in wireless con AirPlay o Chromecast. Il Bluetooth porta solo l'audio, non il video.</p><p>Poi tocca Proietta: il proiettore mostra il video a tutto schermo. Tocca lo schermo del telefono e per 3 secondi compaiono Play A, Play B e crossfader, così continui a mixare.</p></details></div></div>
+    <details class="vhelp"><summary>Come collegare il proiettore</summary><p>Collega il telefono via cavo con un adattatore USB-C o Lightning → HDMI, oppure in wireless con AirPlay o Chromecast. Il Bluetooth porta solo l'audio, non il video.</p><p>Poi tocca Proietta: il proiettore mostra il video a tutto schermo. Tocca lo schermo del telefono e per 3 secondi compaiono i tasti Play dei deck e il crossfader, così continui a mixare.</p></details></div></div>
   </div>
-    <div class="xf"><b data-d="0">A</b><div class="fd h c" id="xf" data-min="0" data-max="1" data-def="0.5" data-l="Crossfader"></div><b data-d="1">B</b></div>
+    <div class="xf"><b><span data-d="0">A</span><span data-d="2">C</span></b><div class="fd h c" id="xf" data-min="0" data-max="1" data-def="0.5" data-l="Crossfader"></div><b><span data-d="1">B</span><span data-d="3">D</span></b></div>
   </section>
 
   <section class="deck" data-d="1" aria-label="Deck B">
-    <div class="dh"><span class="bd">B</span><div><div class="tt">Deck B vuoto</div><div class="ts">Carica un brano da «Brani»</div></div></div>
+    <div class="dh"><div class="lay" role="group" aria-label="Deck a destra"><button class="bd" data-d="1" data-go="1" aria-pressed="true" aria-label="Mostra il deck B">B</button><button class="bd" data-d="3" data-go="3" aria-pressed="false" aria-label="Mostra il deck D">D</button></div><div><div class="tt">Deck B vuoto</div><div class="ts">Carica un brano da «Brani»</div></div></div>
     <div class="ov"><canvas></canvas><i class="dn"></i><i class="cm"></i><i class="ph"></i></div>
     <div class="ro"><div><span class="bpm">—</span><small class="tp">+0.0%</small></div><div class="tm"><span class="el">0:00</span><span class="rm">-0:00</span></div></div>
     <div class="tempo"><button class="bend" data-b="-1" aria-label="Rallenta un attimo">−</button><div class="fd h c" data-k="tempo" data-min="-16" data-max="16" data-def="0" data-l="Tempo deck B"></div><button class="bend" data-b="1" aria-label="Accelera un attimo">+</button></div>
+    <div class="bt"><button class="cue" disabled>Cue</button><button class="play" disabled aria-label="Play"><svg viewBox="0 0 24 24"><path class="ip" d="M7 4.5v15l13-7.5z"/><g class="ia"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></g></svg></button><button class="sync" disabled aria-pressed="false">Sync</button></div>
+  </section>
+
+  <section hidden class="deck" data-d="3" aria-label="Deck D">
+    <div class="dh"><div class="lay" role="group" aria-label="Deck a destra"><button class="bd" data-d="1" data-go="1" aria-pressed="false" aria-label="Mostra il deck B">B</button><button class="bd" data-d="3" data-go="3" aria-pressed="true" aria-label="Mostra il deck D">D</button></div><div><div class="tt">Deck D vuoto</div><div class="ts">Carica un brano da «Brani»</div></div></div>
+    <div class="ov"><canvas></canvas><i class="dn"></i><i class="cm"></i><i class="ph"></i></div>
+    <div class="ro"><div><span class="bpm">—</span><small class="tp">+0.0%</small></div><div class="tm"><span class="el">0:00</span><span class="rm">-0:00</span></div></div>
+    <div class="tempo"><button class="bend" data-b="-1" aria-label="Rallenta un attimo">−</button><div class="fd h c" data-k="tempo" data-min="-16" data-max="16" data-def="0" data-l="Tempo deck D"></div><button class="bend" data-b="1" aria-label="Accelera un attimo">+</button></div>
     <div class="bt"><button class="cue" disabled>Cue</button><button class="play" disabled aria-label="Play"><svg viewBox="0 0 24 24"><path class="ip" d="M7 4.5v15l13-7.5z"/><g class="ia"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></g></svg></button><button class="sync" disabled aria-pressed="false">Sync</button></div>
   </section>
 </main>
@@ -254,7 +308,8 @@ body.lib .scrim{opacity:1;pointer-events:auto}
   <input id="q" type="search" placeholder="Cerca titolo o artista" aria-label="Cerca" hidden>
   <ul id="list"></ul>
   <div class="empty" id="empty">
-    <p><strong>Scegli uno o più file audio salvati sul telefono</strong>, poi caricali sul deck A o sul deck B con i tasti accanto a ogni brano.</p>
+    <p><strong>Scegli uno o più file audio salvati sul telefono</strong>, poi caricali su uno dei quattro deck con i tasti A, B, C e D accanto a ogni brano.</p>
+    <p>A e C stanno a sinistra, B e D a destra: tocca la lettera in alto in ogni deck per passare da A a C o da B a D. Suonano tutti e quattro insieme.</p>
     <p>Su iPhone i file si scelgono dall'app File, i video anche da Foto; su Android dalla memoria del telefono. Audio: MP3, M4A/AAC, WAV, AIFF, FLAC e Ogg dove il browser li supporta. Video: MP4, MOV e WebM.</p>
     <p>Un video si carica su un deck come un brano: il suo audio si mixa con BPM, Sync ed effetti, l'immagine va nella scheda Video.</p>
     <p>I brani dell'app Musica e quelli scaricati da Apple Music o Spotify sono protetti: il browser non li può aprire.</p>
@@ -431,12 +486,13 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,fr=x=>x-Math.floor(x);
 const fmt=s=>{s=Math.max(0,s);const m=Math.floor(s/60),x=Math.floor(s%60);return m+':'+(x<10?'0':'')+x};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COL=['#ff7052','#4fc1e9'],LITE=['rgba(255,112,82,.38)','rgba(79,193,233,.38)'];
+const COL=['#ff7052','#4fc1e9','#f2c14e','#b49bff'],LITE=['rgba(255,112,82,.38)','rgba(79,193,233,.38)','rgba(242,193,78,.38)','rgba(180,155,255,.4)'];
 const toastEl=$('#toast');let toastT=0;
 const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),3200)};
 
 /* ---------- audio ---------- */
-let ac=null,xfv=.5,autoSync=false;
+let ac=null,xfv=.5,autoSync=false,master=null;
+const lay=[0,1];
 const ok=d=>!!(d&&d.an&&d.an.bpm);
 function audio(){
   if(!ac){
@@ -453,7 +509,9 @@ function audio(){
   return ac;
 }
 const decode=ab=>new Promise((res,rej)=>{const p=ac.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});
-function applyXf(){videoMix();if(!ac)return;const t=ac.currentTime;decks[0].xf.gain.setTargetAtTime(Math.cos(xfv*Math.PI/2),t,.006);decks[1].xf.gain.setTargetAtTime(Math.sin(xfv*Math.PI/2),t,.006)}
+const sideGain=i=>i%2?Math.sin(xfv*Math.PI/2):Math.cos(xfv*Math.PI/2);
+const audible=d=>d.volv*d.volv*sideGain(d.i);
+function applyXf(){videoMix();if(!ac)return;const t=ac.currentTime;for(const d of decks)d.xf.gain.setTargetAtTime(sideGain(d.i),t,.006)}
 
 /* ---------- effetti ---------- */
 const T=(p,v)=>p.setTargetAtTime(v,ac.currentTime,.012);
@@ -469,6 +527,11 @@ const ECO=[[1/4,'1/4 di beat'],[1/2,'1/2 beat'],[3/4,'3/4 di beat'],[1,'1 beat']
 const LFO=[[16,'Ciclo di 16 beat'],[8,'Ciclo di 8 beat'],[4,'Ciclo di 4 beat'],[2,'Ciclo di 2 beat'],[1,'Ciclo di 1 beat']];
 const GATE=[[1,'Ogni beat'],[1/2,'1/2 beat'],[1/4,'1/4 di beat'],[1/8,'1/8 di beat']];
 const ROOM=['Stanza','Sala','Cattedrale'];
+const ROLL=[[1,'Ripete 1 beat'],[1/2,'Ripete 1/2 beat'],[1/4,'Ripete 1/4 di beat'],[1/8,'Ripete 1/8 di beat'],[1/16,'Ripete 1/16 di beat']];
+const STOP=[[4,'Stop in 4 beat'],[2,'Stop in 2 beat'],[1,'Stop in 1 beat'],[1/2,'Stop in 1/2 beat']];
+const PING=[[1/4,'1/4 di beat'],[3/8,'3/8 di beat'],[1/2,'1/2 beat'],[3/4,'3/4 di beat'],[1,'1 beat']];
+const PANR=[[4,'Ciclo di 4 beat'],[2,'Ciclo di 2 beat'],[1,'Ciclo di 1 beat'],[1/2,'Ciclo di 1/2 beat']];
+const bitsOf=x=>Math.round(12-x*10),robotHz=x=>40*Math.pow(40,x);
 const hz=f=>f>=1000?(f/1000).toFixed(1).replace('.',',')+' kHz':Math.round(f)+' Hz';
 const cut=x=>({lf:x<.46?20000*Math.pow(150/20000,(.46-x)/.46):20000,hf:x>.54?20*Math.pow(6000/20,(x-.54)/.46):10});
 const bpmOf=d=>d.bpmNow||120;
@@ -517,8 +580,57 @@ const FXS=[
       o.start(t);
     };
     return {inp,out,set(x,y){div=pick(GATE,x)[0];T(g.gain,1-y*.5);T(dg.gain,y*.5);const k=div+'|'+d.tempo.toFixed(3);if(k!==key){key=k;sync()}},resync:sync,level:()=>1,stop(){if(o)try{o.stop()}catch(e){}}};
+  }},
+  {id:'rol',name:'Roll',kind:'insert',noY:true,ax:'↔ lunghezza · tieni per ripetere',label:x=>pick(ROLL,x)[1],make(d){
+    const a=ac,inp=a.createGain(),out=a.createGain();let src=null,g=null,div=1/4,on=false;
+    const halt=()=>{if(!src)return;const t=a.currentTime;g.gain.setTargetAtTime(0,t,.004);try{src.stop(t+.03)}catch(e){}src=null};
+    const start=()=>{
+      halt();if(!on||!d.buf||!d.playing||!d.lo)return;
+      const bpm=ok(d)?d.an.bpm:120,off=ok(d)?d.an.offset:0,sub=div*60/bpm,p=Math.max(0,d.now);
+      const s0=Math.max(0,off+Math.floor((p-off)/sub)*sub),s1=Math.min(d.dur,s0+sub);
+      const sr=a.createBufferSource(),gg=a.createGain(),t=a.currentTime;
+      sr.buffer=d.buf;sr.loop=true;sr.loopStart=s0;sr.loopEnd=s1;sr.playbackRate.value=d.rate;
+      let n=sr;
+      for(const k of ['lo','mid','hi']){const f=a.createBiquadFilter(),q=d[k];f.type=q.type;f.frequency.value=q.frequency.value;f.Q.value=q.Q.value;f.gain.value=q.gain.value;n.connect(f);n=f}
+      n.connect(gg);gg.connect(out);gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(1,t+.005);
+      sr.start(t,Math.min(p,s1-.001));src=sr;g=gg;
+    };
+    return {inp,out,set(x){const v=pick(ROLL,x)[0];if(v!==div){div=v;if(on)start()}else if(src)src.playbackRate.setTargetAtTime(d.rate,a.currentTime,.01)},level:()=>1,engage(v){on=v;v?start():halt()},resync(){if(on)start()},stop(){on=false;halt()}};
+  }},
+  {id:'frn',name:'Freno',kind:'tr',noY:true,ax:'↔ durata · ↕ ripartenza',label:(x,y)=>pick(STOP,x)[1]+' · ripartenza '+(.08+y*.9).toFixed(1).replace('.',',')+' s',make(d){
+    const a=ac,inp=a.createGain(),out=a.createGain();let x0=.5,y0=.3;
+    return {inp,out,set(x,y){x0=x;y0=y},level:()=>0,
+      engage(v){if(v){if(d.playing)d.brakeTo(0,pick(STOP,x0)[0]*60/bpmOf(d)*1000)}else if(d.fxr!==1||d.brk)d.brakeTo(1,80+y0*900)},
+      stop(){d.brk=null;d.setFxr(1)}};
+  }},
+  {id:'png',name:'Ping Pong',kind:'tail',ax:'↔ tempo · ↕ ripetizioni',label:x=>pick(PING,x)[1],make(d){
+    const a=ac,inp=a.createGain(),out=a.createGain(),d1=a.createDelay(3),d2=a.createDelay(3),fb=a.createGain(),m=a.createChannelMerger(2),lp=a.createBiquadFilter();
+    lp.type='lowpass';lp.frequency.value=7000;
+    inp.connect(lp);lp.connect(d1);d1.connect(d2);d2.connect(fb);fb.connect(d1);d1.connect(m,0,0);d2.connect(m,0,1);m.connect(out);
+    return {inp,out,set(x,y){const t=Math.min(2.9,pick(PING,x)[0]*60/bpmOf(d));T(d1.delayTime,t);T(d2.delayTime,t);T(fb.gain,.2+.55*y)},level:y=>.35+.65*y};
+  }},
+  {id:'cru',name:'Crush',kind:'insert',ax:'↔ bit · ↕ quantità',label:x=>bitsOf(x)+' bit',make(){
+    const a=ac,inp=a.createGain(),out=a.createGain(),ws=a.createWaveShaper(),dr=a.createGain(),wg=a.createGain(),lp=a.createBiquadFilter();
+    lp.type='lowpass';let bits=0;
+    inp.connect(dr);dr.connect(out);inp.connect(ws);ws.connect(lp);lp.connect(wg);wg.connect(out);
+    return {inp,out,set(x,y){
+      const b=bitsOf(x);
+      if(b!==bits){bits=b;const n=4096,c=new Float32Array(n),st=Math.pow(2,b-1);for(let i=0;i<n;i++)c[i]=Math.round((i/(n-1)*2-1)*st)/st;ws.curve=c}
+      T(lp.frequency,2000+(1-x)*16000);T(dr.gain,1-y);T(wg.gain,y);
+    },level:()=>1};
+  }},
+  {id:'pan',name:'Pan',kind:'insert',ax:'↔ velocità · ↕ ampiezza',label:x=>pick(PANR,x)[1],make(d){
+    const a=ac,inp=a.createGain(),out=a.createGain(),p=a.createStereoPanner(),o=a.createOscillator(),og=a.createGain();
+    og.gain.value=.8;o.connect(og);og.connect(p.pan);o.start();inp.connect(p);p.connect(out);
+    return {inp,out,set(x,y){T(o.frequency,bpmOf(d)/60/pick(PANR,x)[0]);T(og.gain,.2+.8*y)},level:()=>1,stop(){o.stop()}};
+  }},
+  {id:'rob',name:'Robot',kind:'insert',ax:'↔ frequenza · ↕ quantità',label:x=>hz(robotHz(x)),make(){
+    const a=ac,inp=a.createGain(),out=a.createGain(),rg=a.createGain(),o=a.createOscillator(),dr=a.createGain(),wg=a.createGain();
+    rg.gain.value=0;o.connect(rg.gain);o.start();inp.connect(rg);rg.connect(wg);wg.connect(out);inp.connect(dr);dr.connect(out);
+    return {inp,out,set(x,y){T(o.frequency,robotHz(x));T(dr.gain,1-y*.9);T(wg.gain,.3+y*.9)},level:()=>1,stop(){o.stop()}};
   }}
 ];
+FXS.sort((p,q)=>['eco','rev','flt','rol','frn','fla','pha','gat','png','cru','pan','rob'].indexOf(p.id)-['eco','rev','flt','rol','frn','fla','pha','gat','png','cru','pan','rob'].indexOf(q.id));
 class Rack{
   constructor(d){this.d=d;this.id='eco';this.x=.5;this.y=.6;this.on=false;this.lock=false;this.u=null;this.inp=null}
   get def(){return FXS.find(f=>f.id===this.id)}
@@ -539,10 +651,13 @@ class Rack{
     if(!this.u)return;const f=this.def,u=this.u,on=this.active;
     if(f.kind==='tail'){T(u.inp.gain,on?1:0);T(u.out.gain,u.level(this.y));T(this.dry.gain,1)}
     else if(f.kind==='mix'){T(u.out.gain,on?u.level(this.y):0);T(this.dry.gain,1)}
+    else if(f.kind==='tr'){T(u.out.gain,0);T(this.dry.gain,1)}
     else{T(u.out.gain,on?1:0);T(this.dry.gain,on?0:1)}
+    if(u.engage&&u._on!==on){u._on=on;u.engage(on)}
   }
   move(x,y){this.x=x;this.y=y;if(this.u)this.u.set(x,y);this.apply()}
   refresh(force){if(!this.u)return;this.u.set(this.x,this.y);if(force&&this.u.resync)this.u.resync()}
+  halt(){if(!this.u)return;if(this.def.kind==='tr'){this.u._on=false;if(this.lock){this.lock=false;if(this.draw)this.draw()}}this.refresh(true)}
 }
 
 /* ---------- analisi: forma d'onda, BPM e griglia ---------- */
@@ -624,7 +739,7 @@ class Deck{
     this.E={el,wv,ov,cv:$('canvas',wv),wm:$('.wm',wv),oc:$('canvas',ov),tt:$('.tt',el),ts:$('.ts',el),bpm:$('.bpm',el),tp:$('.tp',el),el2:$('.el',el),rm:$('.rm',el),ph:$('.ph',el),dn:$('.dn',el),cm:$('.cm',el),play:$('.play',el),cue:$('.cue',el),sync:$('.sync',el)};
     this.buf=null;this.an=null;this.tr=null;this.loading=0;
     this.playing=false;this.src=null;this.sg=null;this.t0=0;this.p0=0;this.pos=0;this.cue=0;
-    this.tempo=0;this.bend=0;this.lock=0;this.lockOff=0;this.sync=false;this.eq={hi:0,mid:0,lo:0};this.volv=.85;
+    this.tempo=0;this.bend=0;this.lock=0;this.lockOff=0;this.fxr=1;this.brk=null;this.sync=false;this.ref=null;this.eq={hi:0,mid:0,lo:0};this.volv=.85;
     this.E.wl=$('.wl',wv);this.vid=$(`#vm video[data-d="${i}"]`);this.vurl=null;this.isVid=false;this.silent=false;this._vs=0;
     this.rack=new Rack(this);
     this.tf=fader($('.fd[data-k="tempo"]',el),v=>this.setTempo(v,false));
@@ -648,12 +763,11 @@ class Deck{
     for(const k in this.eq)this.setEq(k,this.eq[k]);this.setVol(this.volv);
   }
   setEq(k,v){this.eq[k]=v;if(this[k])this[k].gain.setTargetAtTime(v<=-25.5?-60:v,ac.currentTime,.008)}
-  setVol(v){this.volv=v;if(this.vol)this.vol.gain.setTargetAtTime(v*v,ac.currentTime,.008)}
+  setVol(v){this.volv=v;if(this.vol)this.vol.gain.setTargetAtTime(v*v,ac.currentTime,.008);videoMix()}
   get dur(){return this.buf?this.buf.duration:0}
-  get rate(){return (1+this.tempo/100)*(1+this.bend)*(1+this.lock)}
+  get rate(){return (1+this.tempo/100)*(1+this.bend)*(1+this.lock)*this.fxr}
   get bpmNow(){return this.an&&this.an.bpm?this.an.bpm*(1+this.tempo/100):0}
   get now(){return this.playing?Math.min(this.dur,this.p0+(ac.currentTime-this.t0)*this.rate):this.pos}
-  get other(){return decks[1-this.i]}
   retime(fn){
     if(!this.playing){fn();return}
     const p=this.now;fn();this.p0=p;this.t0=ac.currentTime;
@@ -681,63 +795,68 @@ class Deck{
     audio();
     if(this.pos>=this.dur-.05)this.pos=this.cue;
     if(autoSync){
-      const o=this.other;
-      if(o.playing)autoApply(false);
-      else if(ok(this)){this.sync=false;if(ok(o)){o.sync=true;o.match();o.ui()}}
+      if(decks.some(d=>d!==this&&d.playing&&ok(d)))autoApply(false);
+      else if(ok(this)){makeMaster(this);for(const d of decks)if(d.sync&&!d.match())d.sync=false;decks.forEach(d=>d.ui())}
     }
     let p=this.pos;
-    if(this.sync&&this.other.playing){p=this.aligned(p);this.lockOff=0}
+    if(this.sync&&this.ref&&this.ref.playing){p=this.aligned(p);this.lockOff=0}
     this.startAt(p);this.ui();
   }
-  pause(){if(!this.playing)return;this.pos=clamp(this.now,0,this.dur);this.stopSrc();this.playing=false;this.lock=0;this.ui();autoApply(false)}
+  pause(){if(!this.playing)return;this.pos=clamp(this.now,0,this.dur);this.stopSrc();this.playing=false;this.lock=0;this.fxr=1;this.brk=null;this.rack.halt();this.ui();autoApply(false)}
   seek(t){t=clamp(t,0,this.dur);if(this.playing){this.stopSrc();this.startAt(t)}else this.pos=t}
   cueBtn(){if(!this.buf)return;if(this.playing){this.pause();this.pos=this.cue}else this.cue=this.pos;this.ui()}
   setBend(b){
     if(b===this.bend)return;this.retime(()=>{this.bend=b});
-    if(b===0&&autoSync){const f=decks.find(d=>d.sync);if(f&&f.playing&&f.other.playing){const e=f.phaseErr();if(e!==null)f.lockOff=e}}
+    if(b===0)this.manualDone();
   }
+  manualDone(){if(!autoSync)return;for(const f of decks)if(f.sync&&f.playing&&(f===this||f.ref===this)){const e=f.phaseErr();if(e!==null)f.lockOff=e}}
+  setFxr(v){if(v===this.fxr)return;this.retime(()=>{this.fxr=v})}
+  brakeTo(to,ms){this.brk={from:this.fxr,to,t0:performance.now(),dur:Math.max(16,ms)}}
   setLock(v){if(Math.abs(v-this.lock)<1e-4)return;this.retime(()=>{this.lock=v})}
-  phaseErr(){const o=this.other;if(!ok(this)||!ok(o)||!o.playing)return null;return (this.aligned(this.now)-this.now)/(60/this.an.bpm)}
+  phaseErr(){const o=this.ref;if(!this.sync||!ok(this)||!ok(o)||!o.playing)return null;return (this.aligned(this.now)-this.now)/(60/this.an.bpm)}
   setTempo(v,auto){
     this.retime(()=>{this.tempo=v});
     this.rack.refresh();
     if(auto)this.tf.set(clamp(v,-16,16),true);
-    const wasF=this.sync;
-    if(!auto&&this.sync){this.sync=false;this.ui()}
-    if(!auto&&autoSync&&ok(this)&&ok(this.other)&&!this.other.sync){this.other.sync=true;if(wasF){this.other.lockOff=-this.lockOff;this.lockOff=0}this.other.ui()}
+    if(!auto){
+      if(autoSync&&ok(this)){if(master!==this){makeMaster(this);decks.forEach(d=>d.ui())}}
+      else if(this.sync){this.sync=false;decks.forEach(d=>d.ui())}
+    }
     this.tempoUI();
-    if(this.other.sync)this.other.match();
+    for(const d of decks)if(d!==this&&d.sync&&d.ref===this)d.match();
   }
   match(){
-    const o=this.other;if(!this.an?.bpm||!o.an?.bpm)return false;
+    const o=this.ref;if(!ok(this)||!ok(o))return false;
     const tg=o.bpmNow;let best=null;
     for(const c of [tg,tg*2,tg/2]){const t=(c/this.an.bpm-1)*100;if(best===null||Math.abs(t)<Math.abs(best))best=t}
     if(Math.abs(best)>50)return false;
     this.setTempo(best,true);return true;
   }
   aligned(p){
-    const o=this.other;if(!this.an?.bpm||!o.an?.bpm||!o.playing)return p;
+    const o=this.ref;if(!ok(this)||!ok(o)||!o.playing)return p;
     const ob=60/o.an.bpm,tb=60/this.an.bpm,m=this.bpmNow/o.bpmNow,mm=m>1.4?2:m<.7?.5:1;
     const want=fr(fr((o.now-o.an.offset)/ob)*mm),have=fr((p-this.an.offset)/tb);
     let d=want-have;if(d>.5)d-=1;if(d<-.5)d+=1;
     return p+d*tb;
   }
   toggleSync(){
+    const none=()=>toast('Per il Sync serve un brano con BPM anche su un altro deck');
     if(autoSync){
       if(this.sync){setAuto(false);toast('Sync auto disattivato');return}
-      const o=this.other;
-      if(!ok(this)||!ok(o)){toast('Per il Sync serve un brano con BPM su entrambi i deck');return}
-      o.sync=false;this.sync=true;this.match();
-      if(this.playing&&o.playing){this.lockOff=0;this.seek(this.aligned(this.now))}
+      const c=decks.filter(d=>d!==this&&ok(d)).sort((a,b)=>(b.playing-a.playing)||(audible(b)-audible(a)));
+      if(!ok(this)||!c.length){none();return}
+      makeMaster(c[0]);for(const d of decks)if(d.sync&&!d.match())d.sync=false;
+      if(this.sync&&this.playing&&c[0].playing){this.lockOff=0;this.seek(this.aligned(this.now))}
       decks.forEach(d=>d.ui());return;
     }
-    if(this.sync){this.sync=false;this.ui();return}
-    const o=this.other;
-    if(!this.an?.bpm||!o.an?.bpm){toast('Per il Sync serve un brano con BPM su entrambi i deck');return}
-    if(!this.match()){toast('I due tempi sono troppo diversi per sincronizzarli');return}
-    this.sync=true;o.sync=false;o.ui();
+    if(this.sync){this.sync=false;decks.forEach(d=>d.ui());return}
+    const o=pickRef(this);
+    if(!ok(this)||!o){none();return}
+    this.ref=o;
+    if(!this.match()){toast('I tempi sono troppo diversi per sincronizzarli');return}
+    this.sync=true;
     if(this.playing&&o.playing)this.seek(this.aligned(this.now));
-    this.ui();
+    decks.forEach(d=>d.ui());
   }
   scrub(wv){
     let last=null,tmr=0;
@@ -759,14 +878,14 @@ class Deck{
     ov.addEventListener('pointercancel',()=>{on=false});
   }
   async load(tr){
-    if(this.playing){toast(`Ferma il deck ${'AB'[this.i]} prima di caricare un altro brano`);return}
+    if(this.playing){toast(`Ferma il deck ${'ABCD'[this.i]} prima di caricare un altro brano`);return}
     if(tr.tags.protected){toast('Questo brano è protetto (DRM) e non si può riprodurre');return}
     audio();
     const job=++this.loading;
     this.tr=tr;this.buf=null;this.an=null;this.sync=false;this.silent=false;
     this.setVideo(tr.isVideo?tr.file:null);
     if(tr.file.size>700*1048576)toast('File molto grande: il caricamento può richiedere tempo e memoria');
-    this.ui(tr.isVideo?'Lettura dell\'audio del video…':'Lettura del file…');
+    this.ui(tr.isVideo?'Lettura dell\'audio del video…':'Lettura del file…');lanes();
     try{
       const ab=await tr.file.arrayBuffer();
       if(job!==this.loading)return;
@@ -784,11 +903,11 @@ class Deck{
       if(job!==this.loading)return;
       this.tr=null;this.setVideo(null);toast(`Impossibile aprire «${tr.label}»: formato non supportato da questo browser`);
     }
-    this.loading=0;this.size();this.ui();renderLib();autoApply(false);
+    this.loading=0;this.size();this.ui();renderLib();lanes();autoApply(false);
   }
   ui(msg){
     const E=this.E,has=!!this.buf,an=this.an;
-    E.tt.textContent=this.tr?this.tr.label:`Deck ${'AB'[this.i]} vuoto`;
+    E.tt.textContent=this.tr?this.tr.label:`Deck ${'ABCD'[this.i]} vuoto`;
     E.ts.textContent=msg||(has?[this.isVid?(this.silent?'Video senza audio':'Video'):'',this.tr.tags.artist,this.silent?'':an.bpm?an.bpm.toFixed(2)+' BPM originali':'BPM non rilevati',fmt(this.dur)].filter(Boolean).join(' · '):'Carica un brano da «Brani»');
     E.wm.textContent=msg||(has?'':'Nessun brano');
     E.play.disabled=E.cue.disabled=!has;E.sync.disabled=!has||!an.bpm;
@@ -796,10 +915,11 @@ class Deck{
     E.sync.classList.toggle('on',this.sync);E.sync.setAttribute('aria-pressed',this.sync);
     E.cm.style.left=has?this.cue/this.dur*100+'%':'-20px';
     for(const b of $$(`.ld[data-d="${this.i}"]`))b.disabled=this.playing;
-    for(const b of $$(`.vp[data-d="${this.i}"]`)){b.disabled=!has;b.classList.toggle('on',this.playing);b.setAttribute('aria-label',(this.playing?'Pausa deck ':'Play deck ')+'AB'[this.i])}
+    for(const b of $$(`.lay [data-go="${this.i}"]`))b.classList.toggle('live',this.playing);
+    for(const b of $$(`.vp[data-d="${this.i}"]`)){b.disabled=!has;if(this.i>1)b.hidden=!has;b.classList.toggle('on',this.playing);b.setAttribute('aria-label',(this.playing?'Pausa deck ':'Play deck ')+'ABCD'[this.i])}
     this.tempoUI();this.fxTag();
   }
-  fxTag(){this.E.wl.textContent='AB'[this.i]+(this.rack.active?' · '+this.rack.def.name:'')}
+  fxTag(){this.E.wl.textContent='ABCD'[this.i]+(this.rack.active?' · '+this.rack.def.name:'')}
   setVideo(file){
     const v=this.vid;v.pause();
     if(this.vurl)URL.revokeObjectURL(this.vurl);
@@ -823,7 +943,7 @@ class Deck{
   }
   tempoUI(){
     const b=this.bpmNow;this.E.bpm.innerHTML=b?b.toFixed(1)+'<small>BPM</small>':'—';
-    this.E.tp.textContent=(this.tempo<-.05?'−':'+')+Math.abs(this.tempo).toFixed(1)+'%'+(autoSync&&!this.sync&&this.other.sync?' · Master':'');
+    this.E.tp.textContent=(this.tempo<-.05?'−':'+')+Math.abs(this.tempo).toFixed(1)+'%'+(this.sync&&this.ref?' → '+'ABCD'[this.ref.i]:autoSync&&master===this&&decks.some(d=>d.sync)?' · Master':'');
   }
   size(){
     const d=Math.min(2,window.devicePixelRatio||1);
@@ -864,6 +984,7 @@ class Deck{
   }
   tick(){
     const E=this.E;if(!this.buf)return;
+    if(this.brk){const b=this.brk,k=clamp((performance.now()-b.t0)/b.dur,0,1);this.setFxr(b.from+(b.to-b.from)*k);if(k>=1){this.brk=null;if(this.fxr===1)this.manualDone()}}
     this.syncVideo();
     const p=this.now,pc=clamp(p/this.dur,0,1)*100,rs=Math.max(0,(this.dur-p)/(this.rate||1));
     E.ph.style.left=pc+'%';E.dn.style.width=pc+'%';
@@ -874,13 +995,28 @@ class Deck{
   }
 }
 const pps=()=>innerWidth<600?70:100;
-const decks=[new Deck(0),new Deck(1)];
+const decks=[0,1,2,3].map(i=>new Deck(i));
 
 /* ---------- mixer ---------- */
 for(const ch of $$('.ch')){
   const d=decks[+ch.dataset.d];
   for(const el of $$('.fd',ch)){const k=el.dataset.k;fader(el,v=>k==='vol'?d.setVol(v):d.setEq(k,v))}
 }
+/* ---------- quattro deck: A/C a sinistra, B/D a destra ---------- */
+function showDeck(i,focus){
+  const sd=i%2;lay[sd]=i;
+  for(const d of decks)if(d.i%2===sd){const on=d.i===i;d.E.el.hidden=!on;$(`.ch[data-d="${d.i}"]`).hidden=!on;$(`.fxu[data-d="${d.i}"]`).hidden=!on}
+  lanes();
+  if(focus)$(`.lay [data-go="${i}"]`,decks[i].E.el).focus();
+}
+function lanes(){
+  let n=0;
+  for(const d of decks){const on=d.i<2||!!d.tr||lay.includes(d.i);d.E.wv.hidden=!on;n+=on}
+  const w=$('.waves');w.style.setProperty('--n',n);w.classList.toggle('many',n>2);
+  for(const x of $$('.xf b span'))x.classList.toggle('off',+x.dataset.d>1&&!decks[+x.dataset.d].tr);
+}
+for(const b of $$('.lay .bd'))b.onclick=()=>{const i=+b.dataset.go;if(lay[i%2]!==i)showDeck(i,true)};
+lanes();
 const xfs=[];
 const setXf=(v,k)=>{xfv=v;applyXf();xfs[1-k].set(v,true)};
 xfs[0]=fader($('#xf'),v=>setXf(v,0));xfs[1]=fader($('#xf2'),v=>setXf(v,1));
@@ -908,7 +1044,7 @@ function setupFx(d){
     for(const b of $$('.chip',chips))b.setAttribute('aria-checked',b.dataset.id===r.id);
     pad.style.setProperty('--x',r.x);pad.style.setProperty('--y',r.y);
     pad.classList.toggle('on',r.active);lock.classList.toggle('on',r.lock);lock.setAttribute('aria-pressed',r.lock);
-    pl.textContent=r.def.label(r.x,r.y)+' · '+Math.round(r.y*100)+'%';ax.textContent=r.def.ax;d.fxTag();
+    pl.textContent=r.def.label(r.x,r.y)+(r.def.noY?'':' · '+Math.round(r.y*100)+'%');ax.textContent=r.def.ax;d.fxTag();
   };
   chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;r.select(b.dataset.id);draw()});
   let down=false;
@@ -927,7 +1063,7 @@ function setupFx(d){
     else if(k==='Enter'||k===' '){toggle();e.preventDefault();return}else return;
     e.preventDefault();r.move(clamp(x,0,1),clamp(y,0,1));draw();
   });
-  draw();
+  r.draw=draw;draw();
 }
 decks.forEach(setupFx);
 
@@ -940,10 +1076,14 @@ const vidDur=v=>new Promise(res=>{
   v.addEventListener('error',()=>{clearTimeout(to);res(0)},{once:true});
 });
 function videoMix(){
-  const a=decks[0].isVid,b=decks[1].isVid;
-  decks[0].vid.style.opacity=a?1:0;decks[1].vid.style.opacity=b?(a?xfv:1):0;
-  $('#vmsg').hidden=a||b;$('#proj').disabled=!(a||b);
-  $('#vinfo').textContent=a&&b?"Video su A e B: l'immagine segue il crossfader.":a||b?`Video del deck ${a?'A':'B'} in onda.`:"L'immagine segue il crossfader.";
+  /* ogni video pesa quanto il suo audio (volume × crossfader); i livelli sovrapposti danno la miscela */
+  const v=decks.filter(d=>d.isVid);let w=v.map(audible),sum=w.reduce((a,b)=>a+b,0);
+  if(sum<1e-3){w=v.map(()=>1);sum=v.length}
+  for(const d of decks)if(!d.isVid)d.vid.style.opacity=0;
+  let acc=0;v.forEach((d,k)=>{acc+=w[k];d.vid.style.opacity=acc>0?+(w[k]/acc).toFixed(3):0});
+  $('#vmsg').hidden=v.length>0;$('#proj').disabled=!v.length;
+  const n=v.map(d=>'ABCD'[d.i]);
+  $('#vinfo').textContent=n.length>1?`Video su ${n.slice(0,-1).join(', ')} e ${n[n.length-1]}: l'immagine segue crossfader e volumi.`:n.length?`Video del deck ${n[0]} in onda.`:"L'immagine segue il crossfader.";
 }
 let idleT=0,wl=null;
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
@@ -999,14 +1139,15 @@ function renderLib(){
     const g=t.tags,mb=(t.file.size/1048576).toFixed(1).replace('.',',')+' MB';
     const info=g.protected?'Protetto (DRM): non riproducibile':[t.isVideo?'Video':'',g.artist,g.fmt,g.bpm?Math.round(g.bpm)+' BPM nel tag':'',mb].filter(Boolean).join(' · ');
     return `<li><div class="tn"><b>${esc(t.label)}</b><small class="${g.protected?'bad':''}">${esc(info)}</small></div>`+
-      [0,1].map(i=>`<button class="ld${decks[i].tr===t?' in':''}" data-d="${i}" data-t="${t.id}" ${decks[i].playing||g.protected?'disabled':''} aria-label="Carica «${esc(t.label)}» nel deck ${'AB'[i]}">${'AB'[i]}</button>`).join('')+'</li>';
+      [0,1,2,3].map(i=>`<button class="ld${decks[i].tr===t?' in':''}" data-d="${i}" data-t="${t.id}" ${decks[i].playing||g.protected?'disabled':''} aria-label="Carica «${esc(t.label)}» nel deck ${'ABCD'[i]}">${'ABCD'[i]}</button>`).join('')+'</li>';
   }).join('');
 }
 list.addEventListener('click',e=>{
   const b=e.target.closest('.ld');if(!b)return;
   const t=tracks.find(x=>x.id===+b.dataset.t);if(!t)return;
-  decks[+b.dataset.d].load(t);
-  if(innerWidth<700&&decks.every(d=>d.tr))openLib(false);
+  const d=decks[+b.dataset.d];if(lay[d.i%2]!==d.i&&!d.playing)showDeck(d.i);
+  d.load(t);
+  if(innerWidth<700&&lay.every(i=>decks[i].tr))openLib(false);
 });
 
 /* ---------- disegno ---------- */
@@ -1014,33 +1155,43 @@ const ro=new ResizeObserver(()=>decks.forEach(d=>d.size()));
 decks.forEach(d=>{ro.observe(d.E.cv);ro.observe(d.E.oc)});
 /* ---------- sync automatico ---------- */
 const autoBtn=$('#auto');
+const root=d=>{for(let n=0;d.sync&&d.ref&&n<4;n++)d=d.ref;return d};
+function pickRef(x){
+  const c=[...new Set(decks.filter(d=>d!==x&&ok(d)).map(root))].filter(d=>d!==x&&ok(d));
+  c.sort((a,b)=>(b.playing-a.playing)||(audible(b)-audible(a)));
+  return c[0]||null;
+}
+function makeMaster(m){
+  const x=m.sync?m.lockOff:0;
+  master=m;m.sync=false;m.ref=null;m.lockOff=0;m.setLock(0);
+  for(const d of decks){if(d===m)continue;d.lockOff-=x;if(ok(d)){d.sync=true;d.ref=m}else{d.sync=false;d.ref=null}}
+}
 function autoApply(align){
   if(!autoSync)return;
-  const cur=decks.find(d=>!d.sync&&d.other.sync);let m;
-  if(cur&&cur.playing&&ok(cur))m=cur;
-  else{const pl=decks.filter(d=>d.playing&&ok(d));m=pl.length===1?pl[0]:pl.length===2?decks[xfv<=.5?0:1]:ok(cur)?cur:decks.find(ok)}
-  if(!m){decks.forEach(d=>d.ui());return}
-  const f=m.other;m.sync=false;
-  if(ok(f)){f.sync=true;f.match();if(align&&f.playing&&m.playing){f.lockOff=0;f.seek(f.aligned(f.now))}}
+  let m=ok(master)?master:null;
+  if(!m||!m.playing){const pl=decks.filter(d=>d.playing&&ok(d)).sort((a,b)=>audible(b)-audible(a));if(pl.length)m=pl[0];else if(!m)m=decks.find(ok)||null}
+  if(!m){master=null;decks.forEach(d=>{d.sync=false;d.ui()});return}
+  makeMaster(m);
+  for(const f of decks)if(f.sync){if(!f.match()){f.sync=false;continue}if(align&&f.playing&&m.playing){f.lockOff=0;f.seek(f.aligned(f.now))}}
   decks.forEach(d=>d.ui());
 }
 function setAuto(on,quiet){
   autoSync=on;autoBtn.classList.toggle('on',on);autoBtn.setAttribute('aria-pressed',on);
   try{localStorage.setItem('mixa-auto',on?'1':'0')}catch(e){}
+  master=null;
   if(on){if(!quiet&&!decks.some(ok))toast('Sync auto acceso: si attiva appena carichi i brani');autoApply(true)}
-  else decks.forEach(d=>{d.sync=false;d.lockOff=0;d.setLock(0);d.ui()});
+  else decks.forEach(d=>{d.sync=false;d.ref=null;d.lockOff=0;d.setLock(0);d.ui()});
 }
 autoBtn.onclick=()=>{audio();setAuto(!autoSync)};
 try{if(localStorage.getItem('mixa-auto')==='1')setAuto(true,true)}catch(e){}
 function autoLock(){
-  const f=autoSync?decks.find(d=>d.sync):null;
-  for(const d of decks)if(d!==f&&d.lock)d.setLock(0);
-  if(!f)return;
-  const m=f.other;
-  if(!f.playing||!m.playing||f.bend||m.bend){f.setLock(0);return}
-  const e=f.phaseErr();if(e===null){f.setLock(0);return}
-  let x=e-f.lockOff;x-=Math.round(x);
-  f.setLock(Math.abs(x)<.006?0:clamp(x*.5,-.02,.02));
+  for(const f of decks){
+    const m=autoSync&&f.sync?f.ref:null;
+    if(!m||!f.playing||!m.playing||f.bend||m.bend||f.fxr!==1||m.fxr!==1){if(f.lock)f.setLock(0);continue}
+    const e=f.phaseErr();if(e===null){f.setLock(0);continue}
+    let x=e-f.lockOff;x-=Math.round(x);
+    f.setLock(Math.abs(x)<.006?0:clamp(x*.5,-.02,.02));
+  }
 }
 const frame=()=>{autoLock();for(const d of decks){d.draw();d.tick()}requestAnimationFrame(frame)};
 requestAnimationFrame(frame);

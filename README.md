@@ -1,12 +1,12 @@
 # Mixa DJ
 
-Web app per mixare su due deck i brani e i video salvati sul telefono.
+Web app per mixare su quattro deck i brani e i video salvati sul telefono.
 
-- Due deck con forme d'onda, BPM automatici, Sync, Cue, tempo e pitch bend
-- Sync auto: tiene le due tracce allo stesso tempo e agganciate alla battuta
+- Quattro deck (A e C a sinistra, B e D a destra) con forme d'onda, BPM automatici, Sync, Cue, tempo e pitch bend
+- Sync auto: tiene tutte le tracce allo stesso tempo del master e agganciate alla battuta
 - Mixer con EQ a tre bande, volumi e crossfader
-- Effetti: Eco, Riverbero, Filtro, Flanger, Phaser, Gate
-- Video: l'audio si mixa come un brano, l'immagine segue il crossfader e si proietta a tutto schermo
+- Effetti: Eco, Riverbero, Filtro, Roll, Freno, Flanger, Phaser, Gate, Ping Pong, Crush, Pan, Robot
+- Video: l'audio si mixa come un brano, l'immagine segue crossfader e volumi e si proietta a tutto schermo
 - Installabile sulla schermata Home e utilizzabile offline
 
 I file vengono letti solo dal browser: nulla viene caricato su internet.
