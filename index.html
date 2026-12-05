@@ -36,6 +36,10 @@ button:focus-visible,.fd:focus-visible,.pick:focus-within,input:focus-visible{ou
 .logo{margin:0;display:flex;align-items:center;gap:10px;font:700 32px/1.05 'Barlow Condensed',sans-serif;letter-spacing:-.02em}
 .logo svg{width:30px;height:30px;flex:none}
 .libb{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--ln);background:var(--pn2);font-weight:600;display:flex;align-items:center;gap:8px}
+.tr{display:flex;gap:8px;align-items:center}
+.autob{min-height:44px;padding:0 14px 0 10px;border-radius:22px;border:1px solid var(--ln);background:var(--pn2);font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.autob svg{width:24px;height:24px;fill:none;stroke-width:2.4}
+.autob.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .libb span{background:var(--ink);color:var(--bg);border-radius:10px;padding:0 7px;font-size:13px;line-height:20px}
 .libb span:empty{display:none}
 .waves{flex:1 1 0;min-height:120px;max-height:480px;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:4px;padding:4px 16px}
@@ -172,14 +176,14 @@ body.lib .scrim{opacity:1;pointer-events:auto}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){.sheet,.scrim,.toast,.vc{transition:none}}
 @media (max-width:860px){.desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a b" "m m"}}
-@media (max-width:440px){.vm{max-height:172px}.top{padding:8px 12px 4px}.logo{font-size:28px}.waves,.desk{padding-left:12px;padding-right:12px}.desk{gap:8px}.deck,.mixer{padding:10px}.tempo{grid-template-columns:38px minmax(0,1fr) 38px;gap:4px}.bend{height:42px}.bt{gap:5px}.bt button{font-size:16px}.eqr{grid-template-columns:34px minmax(0,1fr)}.tm{font-size:16px}}
-@media (min-width:700px) and (max-height:520px){.desk{grid-template-columns:minmax(0,1fr) minmax(260px,300px) minmax(0,1fr);grid-template-areas:"a m b";padding-top:4px;padding-bottom:8px}.waves{min-height:84px}.wv{min-height:40px}.dh .bd{width:26px;height:26px;line-height:26px;font-size:17px}.bpm{font-size:28px}.ro{gap:4px}.tm{font-size:16px;line-height:1.1}.ch{gap:2px 6px}.xf{padding-top:2px}.top{padding:4px 16px 2px}.logo{font-size:24px}.logo svg{width:24px;height:24px}.libb{min-height:38px}.wv{height:46px}.ov{height:24px;margin:6px 0}.tempo{margin:6px 0}.bend{height:38px}.bt button{height:42px}.fd.h{height:36px}.fd.h .th{top:4px}.fd.c::before{top:5px;bottom:5px}.fd.v{min-height:96px}.deck,.mixer{padding:8px 10px}.mixer{gap:5px}.tabs button{height:32px}.chip{height:32px}.pad{height:104px}.lock{height:30px}.vbar{margin-top:5px}.proj{min-height:38px}}
+@media (max-width:440px){.tr{gap:6px}.autob{padding:0 10px 0 7px}.libb{padding:0 12px}.vm{max-height:172px}.top{padding:8px 12px 4px}.logo{font-size:28px}.waves,.desk{padding-left:12px;padding-right:12px}.desk{gap:8px}.deck,.mixer{padding:10px}.tempo{grid-template-columns:38px minmax(0,1fr) 38px;gap:4px}.bend{height:42px}.bt{gap:5px}.bt button{font-size:16px}.eqr{grid-template-columns:34px minmax(0,1fr)}.tm{font-size:16px}}
+@media (min-width:700px) and (max-height:520px){.desk{grid-template-columns:minmax(0,1fr) minmax(260px,300px) minmax(0,1fr);grid-template-areas:"a m b";padding-top:4px;padding-bottom:8px}.waves{min-height:84px}.wv{min-height:40px}.dh .bd{width:26px;height:26px;line-height:26px;font-size:17px}.bpm{font-size:28px}.ro{gap:4px}.tm{font-size:16px;line-height:1.1}.ch{gap:2px 6px}.xf{padding-top:2px}.top{padding:4px 16px 2px}.logo{font-size:24px}.logo svg{width:24px;height:24px}.libb,.autob{min-height:38px}.wv{height:46px}.ov{height:24px;margin:6px 0}.tempo{margin:6px 0}.bend{height:38px}.bt button{height:42px}.fd.h{height:36px}.fd.h .th{top:4px}.fd.c::before{top:5px;bottom:5px}.fd.v{min-height:96px}.deck,.mixer{padding:8px 10px}.mixer{gap:5px}.tabs button{height:32px}.chip{height:32px}.pad{height:104px}.lock{height:30px}.vbar{margin-top:5px}.proj{min-height:38px}}
 </style>
 </head>
 <body class="lib">
 <header class="top">
   <h1 class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#2a2230"/><path d="M16 3a13 13 0 0 1 0 26" fill="none" stroke="#4fc1e9" stroke-width="3"/><path d="M16 29A13 13 0 0 1 16 3" fill="none" stroke="#ff7052" stroke-width="3"/><circle cx="16" cy="16" r="4" fill="#f4efe9"/></svg>Mixa</h1>
-  <button class="libb" id="libBtn" aria-controls="lib">Brani <span id="libCount"></span></button>
+  <div class="tr"><button class="autob" id="auto" aria-pressed="false" title="Tiene le due tracce allo stesso tempo e a battuta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5.5" stroke="#ff7052"/><circle cx="15" cy="12" r="5.5" stroke="#4fc1e9"/></svg>Sync auto</button><button class="libb" id="libBtn" aria-controls="lib">Brani <span id="libCount"></span></button></div>
 </header>
 
 <section class="waves" aria-label="Forme d'onda">
@@ -432,7 +436,8 @@ const toastEl=$('#toast');let toastT=0;
 const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),3200)};
 
 /* ---------- audio ---------- */
-let ac=null,xfv=.5;
+let ac=null,xfv=.5,autoSync=false;
+const ok=d=>!!(d&&d.an&&d.an.bpm);
 function audio(){
   if(!ac){
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
@@ -619,7 +624,7 @@ class Deck{
     this.E={el,wv,ov,cv:$('canvas',wv),wm:$('.wm',wv),oc:$('canvas',ov),tt:$('.tt',el),ts:$('.ts',el),bpm:$('.bpm',el),tp:$('.tp',el),el2:$('.el',el),rm:$('.rm',el),ph:$('.ph',el),dn:$('.dn',el),cm:$('.cm',el),play:$('.play',el),cue:$('.cue',el),sync:$('.sync',el)};
     this.buf=null;this.an=null;this.tr=null;this.loading=0;
     this.playing=false;this.src=null;this.sg=null;this.t0=0;this.p0=0;this.pos=0;this.cue=0;
-    this.tempo=0;this.bend=0;this.sync=false;this.eq={hi:0,mid:0,lo:0};this.volv=.85;
+    this.tempo=0;this.bend=0;this.lock=0;this.lockOff=0;this.sync=false;this.eq={hi:0,mid:0,lo:0};this.volv=.85;
     this.E.wl=$('.wl',wv);this.vid=$(`#vm video[data-d="${i}"]`);this.vurl=null;this.isVid=false;this.silent=false;this._vs=0;
     this.rack=new Rack(this);
     this.tf=fader($('.fd[data-k="tempo"]',el),v=>this.setTempo(v,false));
@@ -645,7 +650,7 @@ class Deck{
   setEq(k,v){this.eq[k]=v;if(this[k])this[k].gain.setTargetAtTime(v<=-25.5?-60:v,ac.currentTime,.008)}
   setVol(v){this.volv=v;if(this.vol)this.vol.gain.setTargetAtTime(v*v,ac.currentTime,.008)}
   get dur(){return this.buf?this.buf.duration:0}
-  get rate(){return (1+this.tempo/100)*(1+this.bend)}
+  get rate(){return (1+this.tempo/100)*(1+this.bend)*(1+this.lock)}
   get bpmNow(){return this.an&&this.an.bpm?this.an.bpm*(1+this.tempo/100):0}
   get now(){return this.playing?Math.min(this.dur,this.p0+(ac.currentTime-this.t0)*this.rate):this.pos}
   get other(){return decks[1-this.i]}
@@ -675,19 +680,31 @@ class Deck{
     if(!this.buf||this.loading)return;
     audio();
     if(this.pos>=this.dur-.05)this.pos=this.cue;
+    if(autoSync){
+      const o=this.other;
+      if(o.playing)autoApply(false);
+      else if(ok(this)){this.sync=false;if(ok(o)){o.sync=true;o.match();o.ui()}}
+    }
     let p=this.pos;
-    if(this.sync&&this.other.playing)p=this.aligned(p);
+    if(this.sync&&this.other.playing){p=this.aligned(p);this.lockOff=0}
     this.startAt(p);this.ui();
   }
-  pause(){if(!this.playing)return;this.pos=clamp(this.now,0,this.dur);this.stopSrc();this.playing=false;this.ui()}
+  pause(){if(!this.playing)return;this.pos=clamp(this.now,0,this.dur);this.stopSrc();this.playing=false;this.lock=0;this.ui();autoApply(false)}
   seek(t){t=clamp(t,0,this.dur);if(this.playing){this.stopSrc();this.startAt(t)}else this.pos=t}
   cueBtn(){if(!this.buf)return;if(this.playing){this.pause();this.pos=this.cue}else this.cue=this.pos;this.ui()}
-  setBend(b){if(b===this.bend)return;this.retime(()=>{this.bend=b})}
+  setBend(b){
+    if(b===this.bend)return;this.retime(()=>{this.bend=b});
+    if(b===0&&autoSync){const f=decks.find(d=>d.sync);if(f&&f.playing&&f.other.playing){const e=f.phaseErr();if(e!==null)f.lockOff=e}}
+  }
+  setLock(v){if(Math.abs(v-this.lock)<1e-4)return;this.retime(()=>{this.lock=v})}
+  phaseErr(){const o=this.other;if(!ok(this)||!ok(o)||!o.playing)return null;return (this.aligned(this.now)-this.now)/(60/this.an.bpm)}
   setTempo(v,auto){
     this.retime(()=>{this.tempo=v});
     this.rack.refresh();
     if(auto)this.tf.set(clamp(v,-16,16),true);
+    const wasF=this.sync;
     if(!auto&&this.sync){this.sync=false;this.ui()}
+    if(!auto&&autoSync&&ok(this)&&ok(this.other)&&!this.other.sync){this.other.sync=true;if(wasF){this.other.lockOff=-this.lockOff;this.lockOff=0}this.other.ui()}
     this.tempoUI();
     if(this.other.sync)this.other.match();
   }
@@ -706,6 +723,14 @@ class Deck{
     return p+d*tb;
   }
   toggleSync(){
+    if(autoSync){
+      if(this.sync){setAuto(false);toast('Sync auto disattivato');return}
+      const o=this.other;
+      if(!ok(this)||!ok(o)){toast('Per il Sync serve un brano con BPM su entrambi i deck');return}
+      o.sync=false;this.sync=true;this.match();
+      if(this.playing&&o.playing){this.lockOff=0;this.seek(this.aligned(this.now))}
+      decks.forEach(d=>d.ui());return;
+    }
     if(this.sync){this.sync=false;this.ui();return}
     const o=this.other;
     if(!this.an?.bpm||!o.an?.bpm){toast('Per il Sync serve un brano con BPM su entrambi i deck');return}
@@ -759,7 +784,7 @@ class Deck{
       if(job!==this.loading)return;
       this.tr=null;this.setVideo(null);toast(`Impossibile aprire «${tr.label}»: formato non supportato da questo browser`);
     }
-    this.loading=0;this.size();this.ui();renderLib();
+    this.loading=0;this.size();this.ui();renderLib();autoApply(false);
   }
   ui(msg){
     const E=this.E,has=!!this.buf,an=this.an;
@@ -798,7 +823,7 @@ class Deck{
   }
   tempoUI(){
     const b=this.bpmNow;this.E.bpm.innerHTML=b?b.toFixed(1)+'<small>BPM</small>':'—';
-    this.E.tp.textContent=(this.tempo<-.05?'−':'+')+Math.abs(this.tempo).toFixed(1)+'%';
+    this.E.tp.textContent=(this.tempo<-.05?'−':'+')+Math.abs(this.tempo).toFixed(1)+'%'+(autoSync&&!this.sync&&this.other.sync?' · Master':'');
   }
   size(){
     const d=Math.min(2,window.devicePixelRatio||1);
@@ -987,7 +1012,37 @@ list.addEventListener('click',e=>{
 /* ---------- disegno ---------- */
 const ro=new ResizeObserver(()=>decks.forEach(d=>d.size()));
 decks.forEach(d=>{ro.observe(d.E.cv);ro.observe(d.E.oc)});
-const frame=()=>{for(const d of decks){d.draw();d.tick()}requestAnimationFrame(frame)};
+/* ---------- sync automatico ---------- */
+const autoBtn=$('#auto');
+function autoApply(align){
+  if(!autoSync)return;
+  const cur=decks.find(d=>!d.sync&&d.other.sync);let m;
+  if(cur&&cur.playing&&ok(cur))m=cur;
+  else{const pl=decks.filter(d=>d.playing&&ok(d));m=pl.length===1?pl[0]:pl.length===2?decks[xfv<=.5?0:1]:ok(cur)?cur:decks.find(ok)}
+  if(!m){decks.forEach(d=>d.ui());return}
+  const f=m.other;m.sync=false;
+  if(ok(f)){f.sync=true;f.match();if(align&&f.playing&&m.playing){f.lockOff=0;f.seek(f.aligned(f.now))}}
+  decks.forEach(d=>d.ui());
+}
+function setAuto(on,quiet){
+  autoSync=on;autoBtn.classList.toggle('on',on);autoBtn.setAttribute('aria-pressed',on);
+  try{localStorage.setItem('mixa-auto',on?'1':'0')}catch(e){}
+  if(on){if(!quiet&&!decks.some(ok))toast('Sync auto acceso: si attiva appena carichi i brani');autoApply(true)}
+  else decks.forEach(d=>{d.sync=false;d.lockOff=0;d.setLock(0);d.ui()});
+}
+autoBtn.onclick=()=>{audio();setAuto(!autoSync)};
+try{if(localStorage.getItem('mixa-auto')==='1')setAuto(true,true)}catch(e){}
+function autoLock(){
+  const f=autoSync?decks.find(d=>d.sync):null;
+  for(const d of decks)if(d!==f&&d.lock)d.setLock(0);
+  if(!f)return;
+  const m=f.other;
+  if(!f.playing||!m.playing||f.bend||m.bend){f.setLock(0);return}
+  const e=f.phaseErr();if(e===null){f.setLock(0);return}
+  let x=e-f.lockOff;x-=Math.round(x);
+  f.setLock(Math.abs(x)<.006?0:clamp(x*.5,-.02,.02));
+}
+const frame=()=>{autoLock();for(const d of decks){d.draw();d.tick()}requestAnimationFrame(frame)};
 requestAnimationFrame(frame);
 renderLib();
 }
